@@ -1,0 +1,22 @@
+name: 01 Triggers
+
+on:
+  # TODO 1: run on push to main, only when files under app/ change
+  # TODO 2: manual runs with inputs:
+  #           environment: choice of dev / staging / prod (required, default dev)
+  #           dry_run:     boolean, default true
+  # TODO 3: run every Monday at 09:00 UTC
+  # TODO 4: allow repository_dispatch with event type "ping"
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show what triggered this run
+        run: |
+          echo "Event: TODO"   # TODO 5: print the event name
+          echo "Ref: TODO"     # TODO 6: print the ref
+
+      # TODO 7: add a step that prints both inputs, ONLY for manual runs
+
+      # TODO 8: add a step that prints the dispatch payload, ONLY for repository_dispatch

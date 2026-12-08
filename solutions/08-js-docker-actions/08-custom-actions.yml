@@ -1,0 +1,34 @@
+name: 08 Custom actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      who:
+        description: Who should we greet?
+        type: string
+        default: GH-200 student
+
+jobs:
+  js:
+    runs-on: ubuntu-latest   # JavaScript actions also work on windows-latest and macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: hello
+        uses: ./.github/actions/hello-js
+        with:
+          who: ${{ inputs.who }}
+      - env:
+          GREETING: ${{ steps.hello.outputs.greeting }}
+        run: echo "JS action said - $GREETING"
+
+  docker:
+    runs-on: ubuntu-latest   # Docker container actions need a Linux runner
+    steps:
+      - uses: actions/checkout@v4
+      - id: hello
+        uses: ./.github/actions/hello-docker
+        with:
+          who: ${{ inputs.who }}
+      - env:
+          OS_NAME: ${{ steps.hello.outputs.os }}
+        run: echo "Container OS was - $OS_NAME"

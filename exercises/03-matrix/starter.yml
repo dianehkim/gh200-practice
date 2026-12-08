@@ -1,0 +1,34 @@
+name: 03 Matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      break_windows:
+        description: Make Windows jobs fail on purpose
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    # TODO 1: name each job like "test (ubuntu-latest, node 22)"
+    runs-on: TODO   # TODO 2: use the matrix OS
+    strategy:
+      # TODO 3: don't cancel other jobs when one fails; run at most 4 at once
+      matrix:
+        # TODO 4: os x node matrix
+        # TODO 5: exclude macos-latest + node 20
+        # TODO 6: include ubuntu-latest + node "current" with experimental: true
+    # TODO 7: let the experimental job fail without failing the whole run
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: TODO   # TODO 8
+      - name: Break Windows on purpose
+        # TODO 9: only on Windows runners AND when the break_windows input is true
+        shell: bash
+        run: exit 1
+      - run: npm test

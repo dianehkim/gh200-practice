@@ -1,0 +1,57 @@
+name: 02 Jobs and outputs
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      fail_build:
+        description: Make the build job fail on purpose
+        type: boolean
+        default: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    # TODO 1: declare a job output called "version" from the step below
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute version
+        # TODO 2: give this step an id
+        run: |
+          base=$(node -p "require('./app/package.json').version")
+          short_sha=${GITHUB_SHA::7}
+          # TODO 3: write version=<base>-<short_sha> as a step output
+
+  build:
+    # TODO 4: make this job depend on "version"
+    runs-on: ubuntu-latest
+    env:
+      VERSION: TODO   # TODO 5: read the version job's output
+    steps:
+      - run: echo "Building $VERSION"
+
+      - name: Set a variable for later steps
+        run: echo "TODO"   # TODO 6: set BUILD_LABEL=build-$VERSION for later steps
+
+      - run: echo "Label is $BUILD_LABEL"
+
+      - name: Fail on purpose
+        # TODO 7: only run this step when the fail_build input is true
+        run: exit 1
+
+      - name: Job summary
+        run: |
+          # TODO 8: write a Markdown heading and a table with VERSION and BUILD_LABEL
+          echo "TODO"
+
+  deploy:
+    # TODO 9: needs version and build; only run on the main branch
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying ${{ needs.version.outputs.version }}"
+
+  on-failure:
+    # TODO 10: needs all the jobs above; only run if any of them failed
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::error::Pipeline failed. Results - build=${{ needs.build.result }}"

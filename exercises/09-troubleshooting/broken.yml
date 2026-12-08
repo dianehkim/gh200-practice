@@ -1,0 +1,38 @@
+name: 09 Fix me
+
+on:
+  workflow_dispatch:
+    inputs:
+      greeting:
+        description: Greeting to print
+        type: string
+        default: hello there
+
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    outputs:
+      value: ${{ steps.make.outputs.value }}
+    steps:
+      - name: Make a value
+        run: echo "value=42" >> "$GITHUB_ENV"
+
+  second:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Value is ${{ needs.first.outputs.value }}"
+
+      - name: Set and use a variable
+        run: |
+          echo "MY_VAR=hello" >> "$GITHUB_ENV"
+          echo "MY_VAR is $MY_VAR"
+
+      - name: Only on main
+        if: github.ref == 'main'
+        run: echo "Running on main"
+
+      - name: List files with PowerShell
+        run: Get-ChildItem
+
+      - name: Print the greeting
+        run: echo "Greeting - ${{ input.greeting }}"

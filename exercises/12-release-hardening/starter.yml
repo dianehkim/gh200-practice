@@ -1,0 +1,34 @@
+name: 12 Release build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**']
+
+# TODO 1: concurrency - one run per workflow + ref, cancel the in-progress one
+
+# TODO 2: default permissions for every job: read repository contents only
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # TODO 3: time out after 10 minutes
+    # TODO 4: permissions needed for attestations (keep contents: read too)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && npm run build
+        working-directory: app
+
+      - name: Wait (so you can trigger a second run and watch cancel-in-progress)
+        run: sleep 60
+
+      # TODO 5: attest build provenance for app/dist/app.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: app/dist/

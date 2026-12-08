@@ -1,0 +1,47 @@
+name: 04 Cache and artifacts
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache "expensive" data
+        # TODO 1: give this step an id
+        uses: actions/cache@v4
+        with:
+          path: TODO          # TODO 2: app/.cache
+          key: TODO           # TODO 3: data-<runner OS>-<hash of app/data-version.txt>
+          restore-keys: TODO  # TODO 4: fallback prefix
+
+      - run: echo "Cache hit? TODO"   # TODO 5: print the cache-hit output
+
+      - name: Generate data (slow, only on cache miss)
+        # TODO 6: only run when the cache was NOT hit
+        run: |
+          mkdir -p .cache
+          sleep 20
+          date > .cache/data.txt
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      # TODO 7: upload app/dist/ as artifact "app-build", keep it 3 days,
+      #         and fail if no files are found
+
+  verify:
+    # TODO 8: wait for build
+    runs-on: ubuntu-latest
+    steps:
+      # TODO 9: download "app-build" into a folder called downloaded
+      - run: ls -R downloaded && cat downloaded/app.txt

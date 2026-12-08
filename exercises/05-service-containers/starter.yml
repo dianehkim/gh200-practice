@@ -1,0 +1,37 @@
+name: 05 Service containers
+
+on:
+  workflow_dispatch:
+
+jobs:
+  on-runner:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: TODO          # TODO 1: postgres:16
+        env:
+          # TODO 2: POSTGRES_PASSWORD=postgres, POSTGRES_DB=practice
+        # TODO 3: map container port 5432 to host port 5432
+        # TODO 4: add health-check options using pg_isready
+    steps:
+      - name: Query the database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          # TODO 5: replace HOST with the right hostname for a job on the runner
+          psql -h HOST -U postgres -d practice -c "CREATE TABLE t(id int); INSERT INTO t VALUES (1),(2); SELECT count(*) FROM t;"
+
+  in-container:
+    runs-on: ubuntu-latest
+    container: postgres:16   # the job itself runs inside this container (it has psql)
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        # TODO 6: same health check as above (no ports needed - why?)
+    steps:
+      - name: Query the database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h HOST -U postgres -c "SELECT version();"   # TODO 7: right hostname?

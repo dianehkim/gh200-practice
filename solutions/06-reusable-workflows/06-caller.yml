@@ -1,0 +1,29 @@
+name: 06 Call reusable workflow
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-20:
+    uses: ./.github/workflows/reusable-build.yml
+    # From another repo it would be: uses: my-org/shared-workflows/.github/workflows/reusable-build.yml@v1
+    with:
+      node_version: '20'
+    secrets: inherit
+
+  build-22:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      node_version: '22'
+      run_tests: false
+    secrets:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+
+  report:
+    needs: [build-20, build-22]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          A20: ${{ needs.build-20.outputs.artifact_name }}
+          A22: ${{ needs.build-22.outputs.artifact_name }}
+        run: echo "Artifacts produced - $A20 and $A22"

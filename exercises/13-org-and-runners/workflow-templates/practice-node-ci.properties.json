@@ -1,0 +1,6 @@
+{
+  "name": "Practice Node CI",
+  "description": "Install, test and build a Node.js project (GH-200 practice template).",
+  "categories": ["JavaScript", "Node"],
+  "filePatterns": ["package.json$"]
+}

@@ -1,0 +1,26 @@
+name: 11 Secure triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write          # the only thing this job needs (labels on issues)
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      # No checkout: this job never needs the repository's code
+
+      - name: Echo issue title safely
+        env:
+          TITLE: ${{ github.event.issue.title }}   # the expression is expanded into an env var...
+        run: echo "New issue - $TITLE"              # ...and the shell treats it as data, not code
+
+      - name: Label it
+        env:
+          GH_TOKEN: ${{ github.token }}            # short-lived GITHUB_TOKEN, not a PAT
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue edit "$NUMBER" --add-label triage

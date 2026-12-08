@@ -1,0 +1,18 @@
+name: 07 Composite action
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4   # local actions are files in the repo, so check it out first
+
+      - name: Set up and test
+        id: st
+        uses: ./.github/actions/setup-and-test
+        with:
+          node-version: '20'
+
+      - run: echo "Tests ran on Node ${{ steps.st.outputs.node-used }}"

@@ -1,0 +1,42 @@
+name: 03 Matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      break_windows:
+        description: Make Windows jobs fail on purpose
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20', '22', '24']
+        exclude:
+          - os: macos-latest
+            node: '20'
+        include:
+          # "current" doesn't match any existing node value, so this creates a NEW combination
+          - os: ubuntu-latest
+            node: current
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Break Windows on purpose
+        if: runner.os == 'Windows' && inputs.break_windows
+        shell: bash
+        run: exit 1
+      - run: npm test

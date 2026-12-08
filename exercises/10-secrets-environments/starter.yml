@@ -1,0 +1,34 @@
+name: 10 Environments
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  no-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "GREETING = TODO"   # TODO 1: print the GREETING configuration variable
+
+  staging:
+    runs-on: ubuntu-latest
+    # TODO 2: run this job in the staging environment
+    steps:
+      - run: echo "GREETING = TODO"   # TODO 3: same variable - what changes?
+
+  production:
+    # TODO 4: run after staging
+    runs-on: ubuntu-latest
+    # TODO 5: use the production environment and show https://example.com as its URL
+    env:
+      HAS_KEY: TODO   # TODO 6: an expression that is 'true' when PROD_API_KEY is set
+    steps:
+      - name: Use the environment secret
+        # TODO 7: only run when HAS_KEY is 'true'
+        env:
+          API_KEY: TODO   # TODO 8: the PROD_API_KEY secret
+        run: |
+          echo "Key length: ${#API_KEY}"
+          echo "Trying to print it: $API_KEY"

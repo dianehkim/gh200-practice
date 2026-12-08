@@ -1,0 +1,48 @@
+name: 01 Triggers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, staging, prod]
+        required: true
+        default: dev
+      dry_run:
+        description: Dry run only?
+        type: boolean
+        default: true
+  schedule:
+    - cron: '0 9 * * 1'   # minute hour day-of-month month day-of-week (UTC)
+  repository_dispatch:
+    types: [ping]
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show what triggered this run
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          echo "Event: $EVENT"
+          echo "Ref: $REF"
+
+      - name: Show manual inputs
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TARGET: ${{ inputs.environment }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: echo "Deploying to $TARGET (dry run = $DRY_RUN)"
+
+      - name: Show dispatch payload
+        if: github.event_name == 'repository_dispatch'
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: echo "$PAYLOAD"

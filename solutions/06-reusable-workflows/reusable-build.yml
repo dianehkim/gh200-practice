@@ -1,0 +1,55 @@
+name: Reusable build
+
+on:
+  workflow_call:
+    inputs:
+      node_version:
+        description: Node.js version to build with
+        type: string
+        default: '22'
+      run_tests:
+        description: Run the test suite
+        type: boolean
+        default: true
+    secrets:
+      DEPLOY_TOKEN:
+        required: false
+    outputs:
+      artifact_name:
+        description: Name of the uploaded build artifact
+        value: ${{ jobs.build.outputs.artifact_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.name.outputs.artifact }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Test
+        if: inputs.run_tests
+        run: npm test
+
+      - run: npm run build
+
+      - name: Pick artifact name
+        id: name
+        run: echo "artifact=build-node${{ inputs.node_version }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: app/dist/
+
+      - name: Check the secret arrived (never print it!)
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "DEPLOY_TOKEN received"; else echo "No DEPLOY_TOKEN"; fi

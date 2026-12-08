@@ -1,0 +1,27 @@
+name: 12 YAML anchors
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:                      # TODO 1: turn this mapping into an anchor
+      NODE_ENV: test
+      CI_LABEL: practice
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4    # TODO 2: anchor this step
+      - run: echo "lint - $NODE_ENV $CI_LABEL $TZ"
+
+  test:
+    runs-on: ubuntu-latest
+    env:                      # TODO 3: replace this copy with an alias to the lint env
+      NODE_ENV: test
+      CI_LABEL: practice
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4    # TODO 4: reuse the anchored step with an alias
+      - run: echo "test - $NODE_ENV $CI_LABEL $TZ $EXTRA"
+        env:
+          EXTRA: only-in-test

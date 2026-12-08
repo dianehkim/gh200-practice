@@ -1,0 +1,55 @@
+name: 04 Cache and artifacts
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache "expensive" data
+        id: data-cache
+        uses: actions/cache@v4
+        with:
+          path: app/.cache                     # "uses" paths are relative to the workspace,
+          key: data-${{ runner.os }}-${{ hashFiles('app/data-version.txt') }}   # not working-directory
+          restore-keys: |
+            data-${{ runner.os }}-
+
+      - run: echo "Cache hit? ${{ steps.data-cache.outputs.cache-hit }}"
+
+      - name: Generate data (slow, only on cache miss)
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .cache
+          sleep 20
+          date > .cache/data.txt
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-build
+          path: app/dist/
+          retention-days: 3
+          if-no-files-found: error
+
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-build
+          path: downloaded
+      - run: ls -R downloaded && cat downloaded/app.txt

@@ -1,0 +1,26 @@
+name: Setup and test
+description: Sets up Node.js, runs the test suite and reports the Node version used
+
+inputs:
+  # TODO 1: node-version (optional, default '22')
+  # TODO 2: working-directory (optional, default app)
+
+outputs:
+  # TODO 3: node-used, whose value comes from the "info" step's "node" output
+
+runs:
+  using: TODO   # TODO 4
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: TODO   # TODO 5: the node-version input
+
+    - name: Run tests
+      # TODO 6: composite run steps need something extra here
+      working-directory: TODO   # TODO 7: the working-directory input
+      run: npm test
+
+    - name: Record Node version
+      id: info
+      shell: bash
+      run: echo "node=$(node --version)" >> "$GITHUB_OUTPUT"

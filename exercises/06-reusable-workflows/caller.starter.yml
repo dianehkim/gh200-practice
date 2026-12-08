@@ -1,0 +1,19 @@
+name: 06 Call reusable workflow
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-20:
+    # TODO 1: call ./.github/workflows/reusable-build.yml with node_version 20
+    #         and pass ALL secrets implicitly
+
+  build-22:
+    # TODO 2: call it with node_version 22 and run_tests false,
+    #         and pass DEPLOY_TOKEN explicitly
+
+  report:
+    # TODO 3: wait for both builds
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "TODO"   # TODO 4: print both artifact_name outputs

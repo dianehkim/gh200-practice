@@ -1,0 +1,36 @@
+name: 10 Environments
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  no-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "GREETING = ${{ vars.GREETING }}"          # -> repo value
+
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "GREETING = ${{ vars.GREETING }}"          # -> staging value (environment wins)
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://example.com
+    env:
+      HAS_KEY: ${{ secrets.PROD_API_KEY != '' }}            # secrets can't be used directly in if:
+    steps:
+      - name: Use the environment secret
+        if: env.HAS_KEY == 'true'
+        env:
+          API_KEY: ${{ secrets.PROD_API_KEY }}
+        run: |
+          echo "Key length: ${#API_KEY}"
+          echo "Trying to print it: $API_KEY"                # shows *** in the log

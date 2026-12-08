@@ -1,0 +1,15 @@
+name: 07 Composite action
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # TODO 1: what must happen before a local action can be used?
+
+      - name: Set up and test
+        # TODO 2: give this step an id and call the local action with node-version 20
+
+      - run: echo "Tests ran on Node TODO"   # TODO 3: print the node-used output

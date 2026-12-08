@@ -1,0 +1,10 @@
+{
+  "name": "gh200-practice-app",
+  "version": "1.0.0",
+  "description": "Tiny app used by the GH-200 practice exercises",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.js"
+  }
+}

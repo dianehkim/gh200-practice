@@ -1,0 +1,46 @@
+name: 05 Service containers
+
+on:
+  workflow_dispatch:
+
+jobs:
+  on-runner:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: practice
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Query the database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d practice -c "CREATE TABLE t(id int); INSERT INTO t VALUES (1),(2); SELECT count(*) FROM t;"
+
+  in-container:
+    runs-on: ubuntu-latest
+    container: postgres:16
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Query the database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h db -U postgres -c "SELECT version();"

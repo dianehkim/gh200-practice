@@ -1,0 +1,22 @@
+# DELIBERATELY INSECURE - for learning only. Do not keep this in a public repo.
+name: 11 Insecure triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions: write-all
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Echo issue title
+        run: echo "New issue - ${{ github.event.issue.title }}"
+
+      - name: Label it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue edit ${{ github.event.issue.number }} --add-label triage --repo ${{ github.repository }}

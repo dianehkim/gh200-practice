@@ -1,0 +1,42 @@
+name: 12 Release build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write       # to get an OIDC token for signing (Sigstore)
+      attestations: write   # to store the attestation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && npm run build
+        working-directory: app
+
+      - name: Wait (so you can trigger a second run and watch cancel-in-progress)
+        run: sleep 60
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: app/dist/app.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: app/dist/

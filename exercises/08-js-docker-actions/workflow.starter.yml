@@ -1,0 +1,24 @@
+name: 08 Custom actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      who:
+        description: Who should we greet?
+        type: string
+        default: GH-200 student
+
+jobs:
+  js:
+    runs-on: ubuntu-latest   # JavaScript actions also work on windows-latest and macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # TODO 1: call the local hello-js action with the "who" input; give the step an id
+      - run: echo "JS action said - TODO"   # TODO 2: print the greeting output
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # TODO 3: call the local hello-docker action with the "who" input; give the step an id
+      - run: echo "Container OS was - TODO"   # TODO 4: print the os output

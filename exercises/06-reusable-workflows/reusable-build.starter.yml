@@ -1,0 +1,42 @@
+name: Reusable build
+
+on:
+  # TODO 1: make this workflow callable, with:
+  #   inputs:  node_version (string, default '22'), run_tests (boolean, default true)
+  #   secrets: DEPLOY_TOKEN (optional)
+  #   outputs: artifact_name  <- from the build job's output (TODO 2)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.name.outputs.artifact }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: TODO   # TODO 3: the node_version input
+
+      - name: Test
+        # TODO 4: only when run_tests is true
+        run: npm test
+
+      - run: npm run build
+
+      - name: Pick artifact name
+        id: name
+        run: echo "artifact=build-node${{ inputs.node_version }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: app/dist/
+
+      - name: Check the secret arrived (never print it!)
+        env:
+          TOKEN: TODO   # TODO 5: the DEPLOY_TOKEN secret
+        run: |
+          if [ -n "$TOKEN" ]; then echo "DEPLOY_TOKEN received"; else echo "No DEPLOY_TOKEN"; fi

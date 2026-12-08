@@ -1,0 +1,66 @@
+name: 02 Jobs and outputs
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      fail_build:
+        description: Make the build job fail on purpose
+        type: boolean
+        default: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute version
+        id: ver
+        run: |
+          base=$(node -p "require('./app/package.json').version")
+          short_sha=${GITHUB_SHA::7}
+          echo "version=${base}-${short_sha}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - run: echo "Building $VERSION"
+
+      - name: Set a variable for later steps
+        run: echo "BUILD_LABEL=build-$VERSION" >> "$GITHUB_ENV"
+
+      - run: echo "Label is $BUILD_LABEL"
+
+      - name: Fail on purpose
+        if: inputs.fail_build   # empty (falsy) on push events
+        run: exit 1
+
+      - name: Job summary
+        run: |
+          {
+            echo "## Build report"
+            echo ""
+            echo "| Item | Value |"
+            echo "|------|-------|"
+            echo "| Version | \`$VERSION\` |"
+            echo "| Label | \`$BUILD_LABEL\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: [version, build]
+    if: github.ref == 'refs/heads/main'   # success() is implied as well
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying ${{ needs.version.outputs.version }}"
+
+  on-failure:
+    needs: [version, build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::error::Pipeline failed. Results - build=${{ needs.build.result }}"

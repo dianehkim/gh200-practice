@@ -1,0 +1,23 @@
+name: 11 OIDC claims
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # TODO: add the permission that allows this workflow to request an OIDC token
+
+jobs:
+  show-claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('api://practice-audience');
+            const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+            const { iss, aud, sub, repository, ref, workflow, event_name, environment } = claims;
+            core.info(JSON.stringify({ iss, aud, sub, repository, ref, workflow, event_name, environment }, null, 2));
+            // A cloud provider (AWS/Azure/GCP) would verify this token and match "sub"
+            // against a trust policy, then hand back SHORT-LIVED credentials.
+            // That's why no long-lived cloud secret is needed.

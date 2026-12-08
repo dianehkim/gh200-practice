@@ -1,0 +1,18 @@
+# Copy to .github/actions/hello-js/action.yml
+name: Hello JS
+description: Greets someone. Plain JavaScript, no dependencies.
+
+inputs:
+  who:
+    description: Who to greet
+    required: true
+    default: World
+
+outputs:
+  greeting:
+    description: The greeting text
+    # (JavaScript and Docker actions don't use "value:" here - why?)
+
+runs:
+  using: TODO   # TODO 1: a Node runtime
+  main: TODO    # TODO 2: the entry file

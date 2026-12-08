@@ -1,0 +1,36 @@
+name: 09 Workflow commands
+
+on:
+  workflow_dispatch:
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Grouped output
+        run: |
+          echo "::group::Runner details"
+          echo "OS: $RUNNER_OS  Arch: $RUNNER_ARCH  Name: $RUNNER_NAME"
+          echo "Workspace: $GITHUB_WORKSPACE"
+          echo "::endgroup::"
+
+      - name: Annotations
+        run: |
+          echo "::notice title=Heads up::This is a notice annotation"
+          echo "::warning file=app/src/math.js,line=1,title=Example::Warning pinned to a file and line"
+          echo "::error title=Not fatal::Error annotations don't fail the step by themselves"
+
+      - name: Masking
+        run: |
+          VALUE="not-really-a-secret-123"
+          echo "Before masking: $VALUE"
+          echo "::add-mask::$VALUE"
+          echo "After masking:  $VALUE"
+
+      - name: Debug message
+        run: echo "::debug::You only see this line when debug logging is on"
+
+      - name: Summary
+        run: echo "### Commands demo finished :white_check_mark:" >> "$GITHUB_STEP_SUMMARY"

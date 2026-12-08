@@ -1,0 +1,16 @@
+name: 13 Self-hosted runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  local:
+    runs-on: [self-hosted, practice]   # every label must match the runner
+    steps:
+      - name: Where am I?
+        shell: bash                    # needs bash on the runner (on Windows, Git Bash provides it)
+        run: |
+          echo "Runner name: $RUNNER_NAME"
+          echo "Runner OS:   $RUNNER_OS / $RUNNER_ARCH"
+          echo "Work folder: $GITHUB_WORKSPACE"
+          echo "Tool cache:  $RUNNER_TOOL_CACHE"

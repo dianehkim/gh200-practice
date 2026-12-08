@@ -1,0 +1,35 @@
+# Location: .github/actions/setup-and-test/action.yml
+name: Setup and test
+description: Sets up Node.js, runs the test suite and reports the Node version used
+
+inputs:
+  node-version:
+    description: Node.js version to use
+    required: false
+    default: '22'
+  working-directory:
+    description: Folder that contains package.json
+    required: false
+    default: app
+
+outputs:
+  node-used:
+    description: Exact Node.js version that ran the tests
+    value: ${{ steps.info.outputs.node }}   # composite outputs need "value:"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run tests
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm test
+
+    - name: Record Node version
+      id: info
+      shell: bash
+      run: echo "node=$(node --version)" >> "$GITHUB_OUTPUT"

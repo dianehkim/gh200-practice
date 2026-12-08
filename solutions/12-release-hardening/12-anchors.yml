@@ -1,0 +1,34 @@
+name: 12 YAML anchors
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env: &common-env          # anchor: name this mapping "common-env"
+      NODE_ENV: test
+      CI_LABEL: practice
+      TZ: UTC
+    steps:
+      - &checkout             # anchor a whole step
+        uses: actions/checkout@v4
+      - run: echo "lint - $NODE_ENV $CI_LABEL $TZ"
+
+  test:
+    runs-on: ubuntu-latest
+    env: *common-env          # alias: reuse the exact same mapping
+    steps:
+      - *checkout             # alias: reuse the whole step
+      - run: echo "test - $NODE_ENV $CI_LABEL $TZ $EXTRA"
+        env:
+          EXTRA: only-in-test # extra keys go at a different level (step env)...
+
+# ...because adding keys to an aliased mapping needs a merge key:
+#
+#   env:
+#     <<: *common-env
+#     EXTRA: only-in-test
+#
+# At the time of writing, GitHub Actions accepts anchors and aliases but rejects the
+# "<<" merge key when it validates the workflow. Try it yourself and read the error.
