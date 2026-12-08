@@ -12,14 +12,15 @@ on:
   #           dry_run:     boolean, default true
   workflow_dispatch:
     inputs:
-      environment:
-        description: 'Environments to deploy to'
-        required: true
-        type: choice
-        options: # instead of inputs it should be options, and the choices are:
-          - dev
-          - staging
-          - prod
+    environment:
+          description: 'Environment to deploy to'
+          required: true
+          type: choice
+          default: dev
+          options:
+            - dev
+            - staging
+            - prod
       dry_run:
         description: 'Dry run'
         required: false
@@ -46,8 +47,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           echo "Environment: ${{ inputs.environment}}"
+          echo "Dry run: ${{ inputs.dry_run }}"
       # TODO 8: add a step that prints the dispatch payload, ONLY for repository_dispatch
       - name: print dispatch payload
         if: github.event_name == 'repository_dispatch'
-        run: |
-          echo "Dispatch payload: ${{ toJson(github.event.client_payload) }}"
+        env:
+          PAYLOAD: ${{ toJson(github.event.client_payload) }}
+        run: | 
+          echo "Dispatch payload: $PAYLOAD"
